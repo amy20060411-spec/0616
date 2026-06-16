@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyApps 應用總覽</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 自訂卡片滑過時的上浮與流暢陰影動畫 */
+        .app-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .app-card:hover {
+            transform: translateY(-8px);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-height-screen flex flex-col justify-between">
+
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-indigo-600 tracking-wide">
+                ✨ 我的 MyApps 空間
+            </h1>
+            <span class="text-xs bg-indigo-50 text-indigo-600 px-3 py-1.5 rounded-full font-medium">
+                114-2 期末網頁專題
+            </span>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-12 flex-grow w-full">
+        
+        <div class="text-center mb-16">
+            <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">
+                1113211031方宥恩 的 MyApps 應用總覽
+            </h2>
+            <p class="text-slate-500 max-w-md mx-auto text-sm md:text-base">
+                整合前端網頁技術所開發的 3 個獨立 Web Apps 應用程式，點擊下方卡片即可開始體驗。
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            
+            <div class="app-card bg-white rounded-2xl shadow-md border border-slate-100 overflow-hidden flex flex-col justify-between p-6">
+                <div>
+                    <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md">
+                        實用工具類
+                    </span>
+                    <h3 class="text-xl font-bold text-slate-800 mt-4 mb-2">
+                        番茄鐘專注定時器
+                    </h3>
+                    <p class="text-slate-500 text-sm leading-relaxed">
+                        結合極簡桌面大時鐘與 25 分鐘專注倒數功能。內建 HTML5 音效提示，幫助你高效管理時間與休息間隔。
+                    </p>
+                </div>
+                <div class="mt-6">
+                    <a href="./pomodoro/index.html" class="block text-center w-full bg-slate-900 hover:bg-indigo-600 text-white font-medium py-2.5 px-4 rounded-xl transition-colors duration-200">
+                        開啟頁面 →
+                    </a>
+                </div>
+            </div>
+
+            <div class="app-card bg-white rounded-2xl shadow-md border border-slate-100 overflow-hidden flex flex-col justify-between p-6">
+                <div>
+                    <span class="text-xs font-semibold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-md">
+                        互動遊戲類
+                    </span>
+                    <h3 class="text-xl font-bold text-slate-800 mt-4 mb-2">
+                        Canvas 絢麗粒子抽籤機
+                    </h3>
+                    <p class="text-slate-500 text-sm leading-relaxed">
+                        抽取你的今日幸運卡片！點擊時觸發 Canvas 動態粒子爆發特效，並結合 CSS 3D 翻牌動畫呈現精美運勢。
+                    </p>
+                </div>
+                <div class="mt-6">
+                    <a href="./lucky-draw/index.html" class="block text-center w-full bg-slate-900 hover:bg-indigo-600 text-white font-medium py-2.5 px-4 rounded-xl transition-colors duration-200">
+                        開始抽籤 →
+                    </a>
+                </div>
+            </div>
+
+            <div class="app-card bg-white rounded-2xl shadow-md border border-slate-100 overflow-hidden flex flex-col justify-between p-6">
+                <div>
+                    <span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md">
+                        數位學習類
+                    </span>
+                    <h3 class="text-xl font-bold text-slate-800 mt-4 mb-2">
+                        旅遊英文互動克漏字
+                    </h3>
+                    <p class="text-slate-500 text-sm leading-relaxed">
+                        精選日本旅遊與 IT 常用單字情境。提供即時對錯反饋、動態進度條及 LocalStorage 歷史高分紀錄。
+                    </p>
+                </div>
+                <div class="mt-6">
+                    <a href="./quiz/index.html" class="block text-center w-full bg-slate-900 hover:bg-indigo-600 text-white font-medium py-2.5 px-4 rounded-xl transition-colors duration-200">
+                        開始測驗 →
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="bg-white border-t border-slate-100 py-6 text-center text-sm text-slate-400">
+        <p>© 2026 網頁前端期末專題作品集. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>

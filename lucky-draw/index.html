@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canvas 絢麗粒子抽籤機</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 3D 翻牌效果必備 CSS */
+        .card-container {
+            perspective: 1000px;
+        }
+        .card-inner {
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .card-flipped {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            backface-visibility: hidden;
+        }
+        .card-back {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-white min-h-screen flex flex-col justify-between font-sans relative overflow-hidden">
+
+    <canvas id="particle-canvas" class="absolute inset-0 pointer-events-none z-0"></canvas>
+
+    <header class="p-4 relative z-10">
+        <a href="../index.html" class="inline-block text-sm bg-slate-900 hover:bg-slate-800 text-slate-300 px-4 py-2 rounded-lg transition border border-slate-800">
+            ← 返回應用總覽
+        </a>
+    </header>
+
+    <main class="flex flex-col items-center justify-center flex-grow px-4 relative z-10 mb-12">
+        
+        <h2 class="text-2xl font-bold mb-8 text-amber-400 tracking-wider">🔮 今日運勢卡牌抽籤</h2>
+
+        <div class="card-container w-64 h-96 mb-8 cursor-pointer" id="luck-card">
+            <div id="card-inner" class="card-inner w-full h-full relative">
+                
+                <div class="card-front w-full h-full bg-gradient-to-br from-amber-600 to-amber-900 rounded-2xl border-4 border-amber-300 flex flex-col items-center justify-center p-6 shadow-2xl">
+                    <div class="text-5xl mb-4 text-amber-200 animate-bounce">✨</div>
+                    <p class="text-amber-100 font-medium tracking-wide">點擊卡牌或按鈕抽籤</p>
+                </div>
+
+                <div class="card-back w-full h-full bg-slate-900 rounded-2xl border-4 border-amber-400 flex flex-col items-center justify-between p-6 shadow-2xl">
+                    <div class="text-amber-400 font-bold text-lg border-b border-amber-500/30 w-full pb-2 tracking-widest">今日運勢</div>
+                    <div id="luck-result" class="text-4xl font-extrabold text-white my-auto tracking-wide">大吉</div>
+                    <div id="luck-desc" class="text-xs text-slate-400 leading-relaxed">今天充滿好運，適合學習新技術，會事半功倍喔！</div>
+                </div>
+
+            </div>
+        </div>
+
+        <button id="draw-btn" class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-bold px-12 py-3 rounded-xl transition transform hover:scale-105 shadow-lg shadow-amber-500/20 text-lg">
+            開始抽籤
+        </button>
+    </main>
+
+    <footer class="p-4 text-center text-xs text-slate-700 relative z-10">
+        HTML5 Canvas 粒子動畫 + 3D Card Flip 特效
+    </footer>
+
+    <script>
+        // 運勢資料庫
+        const fortunes = [
+            { title: "🌟 大吉", desc: "好運爆棚的一天！做任何事都順風順水，快去把期末作業寫完吧！" },
+            { title: "☀️ 中吉", desc: "運勢平穩上升，今天會遇到點醒你的貴人，保持微笑。" },
+            { title: "🍀 小吉", desc: "心中想的小願望有可能在今天實現，多留意身邊的小確幸。" },
+            { title: "☕ 💡 吉", desc: "靈感湧現的一天，非常適合靜下心來寫網頁跟除錯！" },
+            { title: "🌈 末吉", desc: "雖然起步有點慢，但只要持之以恆，傍晚就會迎來好消息。" }
+        ];
+
+        const card = document.getElementById('luck-card');
+        const cardInner = document.getElementById('card-inner');
+        const drawBtn = document.getElementById('draw-btn');
+        const luckResult = document.getElementById('luck-result');
+        const luckDesc = document.getElementById('luck-desc');
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let particles = [];
+        let isFlipped = false;
+
+        // 初始化 Canvas 大小
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // 粒子類別
+        class Particle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                // 隨機噴射速度
+                this.vx = (Math.random() - 0.5) * 8;
+                this.vy = (Math.random() - 0.5) * 8 - 3;
+                this.radius = Math.random() * 4 + 2;
+                // 金黃色系粒子
+                this.color = `hsl(${Math.random() * 20 + 35}, 100%, ${Math.random() * 20 + 60}%)`;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.015 + 0.01;
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += 0.05; // 稍微受重力影響下墜
+                this.alpha -= this.decay;
+            }
+        }
+
+        // 觸發粒子爆發特效
+        function explodeParticles() {
+            const rect = card.getBoundingClientRect();
+            // 從卡片中心點噴發
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            
+            for (let i = 0; i < 60; i++) {
+                particles.push(new Particle(centerX, centerY));
+            }
+        }
+
+        // 動態渲染粒子循環
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                particles[i].update();
+                particles[i].draw();
+                if (particles[i].alpha <= 0) {
+                    particles[i].splice(i, 1);
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // 抽籤動作
+        function drawFortune() {
+            if (isFlipped) {
+                // 如果已經翻面，就翻回來，準備下一次抽籤
+                cardInner.classList.remove('card-flipped');
+                drawBtn.textContent = "開始抽籤";
+                isFlipped = false;
+            } else {
+                // 隨機抽取一個運勢
+                const randomFortune = fortunes[Math.floor(Math.random() * fortunes.length)];
+                luckResult.textContent = randomFortune.title;
+                luckDesc.textContent = randomFortune.desc;
+
+                // 噴發粒子並翻牌
+                explodeParticles();
+                cardInner.classList.add('card-flipped');
+                drawBtn.textContent = "再抽一次";
+                isFlipped = true;
+            }
+        }
+
+        // 綁定點擊事件（點卡片或點按鈕都能抽）
+        drawBtn.addEventListener('click', drawFortune);
+        card.addEventListener('click', drawFortune);
+    </script>
+</body>
+</html>

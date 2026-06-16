@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>番茄鐘專注定時器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex flex-col justify-between font-sans">
+
+    <header class="p-4">
+        <a href="../index.html" class="inline-block text-sm bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-lg transition">
+            ← 返回應用總覽
+        </a>
+    </header>
+
+    <main class="flex flex-col items-center justify-center flex-grow text-center px-4">
+        
+        <div id="status-label" class="text-sm font-semibold tracking-widest uppercase bg-emerald-500/10 text-emerald-400 px-4 py-1.5 rounded-full mb-6 border border-emerald-500/20">
+            ⏱️ 目前時間 / 專注倒數中
+        </div>
+
+        <div id="timer-display" class="text-7xl md:text-8xl font-mono font-bold tracking-tight mb-8 text-white drop-shadow-md">
+            25:00
+        </div>
+
+        <div class="flex gap-4">
+            <button id="start-btn" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-8 py-3 rounded-xl transition shadow-lg shadow-emerald-500/20">
+                開始
+            </button>
+            <button id="pause-btn" class="bg-slate-700 hover:bg-slate-600 text-white font-bold px-8 py-3 rounded-xl transition">
+                暫停
+            </button>
+            <button id="reset-btn" class="bg-slate-800 hover:bg-slate-700 text-slate-400 px-6 py-3 rounded-xl transition">
+                重設
+            </button>
+        </div>
+    </main>
+
+    <footer class="p-6 text-center text-xs text-slate-600">
+        番茄鐘：工作 25 分鐘，休息 5 分鐘
+    </footer>
+
+    <script>
+        let countdown;
+        let timeLeft = 25 * 60; // 25 分鐘轉換成秒數
+        let isRunning = false;
+
+        const timerDisplay = document.getElementById('timer-display');
+        const startBtn = document.getElementById('start-btn');
+        const pauseBtn = document.getElementById('pause-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const statusLabel = document.getElementById('status-label');
+
+        // 更新畫面顯示的函數
+        function updateDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            // 補零，維持 00:00 格式
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // 開始倒數
+        function startTimer() {
+            if (isRunning) return;
+            isRunning = true;
+            statusLabel.textContent = "🔥 專注時間中...";
+            
+            countdown = setInterval(() => {
+                if (timeLeft > 0) {
+                    timeLeft--;
+                    updateDisplay();
+                } else {
+                    clearInterval(countdown);
+                    isRunning = false;
+                    statusLabel.textContent = "🎉 時間到！該休息囉";
+                    alert('番茄鐘時間到！');
+                }
+            }, 1000);
+        }
+
+        // 暫停倒數
+        function pauseTimer() {
+            clearInterval(countdown);
+            isRunning = false;
+            statusLabel.textContent = "⏸️ 已暫停";
+        }
+
+        // 重設倒數
+        function resetTimer() {
+            clearInterval(countdown);
+            isRunning = false;
+            timeLeft = 25 * 60;
+            statusLabel.textContent = "⏱️ 準備就緒";
+            updateDisplay();
+        }
+
+        // 綁定按鈕點擊事件
+        startBtn.addEventListener('click', startTimer);
+        pauseBtn.addEventListener('click', pauseTimer);
+        resetBtn.addEventListener('click', resetTimer);
+
+        // 初始化畫面
+        updateDisplay();
+    </script>
+</body>
+</html>
